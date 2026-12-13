@@ -1,0 +1,272 @@
+openapi: 3.0.3
+info:
+  title: Global Macro Cross-Asset Intelligence API
+  version: 0.1.0
+  description: |
+    Phase-1 minimal contract between the Python quant core (FastAPI) and the
+    Java backend. Python exposes these endpoints; Java triggers jobs over REST
+    and reads shared results from PostgreSQL.
+  license:
+    name: Proprietary
+servers:
+  - url: http://localhost:8000
+    description: Python quant core (FastAPI)
+tags:
+  - name: Health
+    description: Service health
+  - name: Signals
+    description: Trend signals
+  - name: Backtest
+    description: Walk-forward backtesting
+  - name: Jobs
+    description: Async job status
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+
+  /signals:
+    get:
+      tags: [Signals]
+      operationId: listSignals
+      summary: Query computed signals
+      parameters:
+        - name: instrument
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: horizon
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Horizon'
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Signal list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Signal'
+        '400':
+          $ref: '#/components/responses/Error'
+
+  /compute/signals:
+    post:
+      tags: [Signals]
+      operationId: computeSignals
+      summary: Trigger signal computation (async job)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComputeSignalsRequest'
+      responses:
+        '202':
+          description: Job accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobAccepted'
+        '400':
+          $ref: '#/components/responses/Error'
+
+  /backtest:
+    post:
+      tags: [Backtest]
+      operationId: runBacktest
+      summary: Trigger a walk-forward backtest (async job)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BacktestRequest'
+      responses:
+        '202':
+          description: Job accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobAccepted'
+        '400':
+          $ref: '#/components/responses/Error'
+
+  /jobs/{jobId}:
+    get:
+      tags: [Jobs]
+      operationId: getJob
+      summary: Get job status
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Job status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '404':
+          $ref: '#/components/responses/Error'
+
+components:
+  responses:
+    Error:
+      description: Error response
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    Health:
+      type: object
+      required: [status, version]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        version:
+          type: string
+
+    Horizon:
+      type: string
+      enum: [short, medium, long]
+
+    Label:
+      type: string
+      enum: [bullish, neutral, bearish]
+
+    RiskLevel:
+      type: string
+      enum: [low, medium, high]
+
+    Signal:
+      type: object
+      required: [instrument, asOfDate, horizon, regime, score, label, confidence]
+      properties:
+        instrument:
+          type: string
+        asOfDate:
+          type: string
+          format: date
+        horizon:
+          $ref: '#/components/schemas/Horizon'
+        regime:
+          type: string
+        score:
+          type: number
+          minimum: 0
+          maximum: 100
+        label:
+          $ref: '#/components/schemas/Label'
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        riskLevel:
+          $ref: '#/components/schemas/RiskLevel'
+        positiveDrivers:
+          type: array
+          items:
+            type: string
+        reverseRisks:
+          type: array
+          items:
+            type: string
+        toVerify:
+          type: array
+          items:
+            type: string
+        invalidation:
+          type: string
+
+    ComputeSignalsRequest:
+      type: object
+      required: [asOfDate]
+      properties:
+        asOfDate:
+          type: string
+          format: date
+        instruments:
+          type: array
+          items:
+            type: string
+        horizon:
+          $ref: '#/components/schemas/Horizon'
+
+    BacktestRequest:
+      type: object
+      required: [instrument, startDate, endDate]
+      properties:
+        instrument:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        params:
+          type: object
+          additionalProperties: true
+
+    JobAccepted:
+      type: object
+      required: [jobId, status]
+      properties:
+        jobId:
+          type: string
+        status:
+          type: string
+          enum: [running]
+
+    Job:
+      type: object
+      required: [jobId, status]
+      properties:
+        jobId:
+          type: string
+        status:
+          type: string
+          enum: [running, success, failed]
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: string
+          format: date-time
+        message:
+          type: string
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
