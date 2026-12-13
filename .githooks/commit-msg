@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# 校验提交信息：Conventional Commits；feat/fix 建议带 REQ 号
+set -u
+
+msg_file="$1"
+first_line=$(head -n1 "$msg_file")
+
+# 放行合并/回滚默认信息
+case "$first_line" in
+  Merge*|Revert*) exit 0 ;;
+esac
+
+if ! printf '%s' "$first_line" | grep -qE '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([A-Za-z0-9._/-]+\))?: .+'; then
+  echo "✖ 提交信息不符合 Conventional Commits：<type>(scope): subject" >&2
+  echo "  允许 type: feat fix docs style refactor perf test build ci chore revert" >&2
+  echo "  例: feat(E3): add walk-forward backtest [REQ-E3-001]" >&2
+  exit 1
+fi
+
+case "$first_line" in
+  feat*|fix*)
+    printf '%s' "$first_line" | grep -qE 'REQ-[A-Za-z0-9]+-[0-9]+' || \
+      echo "⚠ 建议在 feat/fix 提交信息中标注 [REQ-E<n>-<m>]" >&2
+    ;;
+esac
+exit 0

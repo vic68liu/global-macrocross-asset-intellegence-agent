@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Detect stacks
+        id: detect
+        run: |
+          [ -f python-core/pyproject.toml ] && echo "python=true" >> "$GITHUB_OUTPUT" || echo "python=false" >> "$GITHUB_OUTPUT"
+          [ -f java-backend/pom.xml ] && echo "java=true" >> "$GITHUB_OUTPUT" || echo "java=false" >> "$GITHUB_OUTPUT"
+          [ -f frontend/package.json ] && echo "frontend=true" >> "$GITHUB_OUTPUT" || echo "frontend=false" >> "$GITHUB_OUTPUT"
+
+      # ---- Python ----
+      - uses: actions/setup-python@v5
+        if: steps.detect.outputs.python == 'true'
+        with:
+          python-version: '3.12'
+      - name: Python lint + test
+        if: steps.detect.outputs.python == 'true'
+        working-directory: python-core
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff pytest
+          ruff check .
+          # pytest 退出码 5 = 未收集到测试（空仓库阶段放行）
+          pytest -q || [ $? -eq 5 ]
+
+      # ---- Java ----
+      - uses: actions/setup-java@v4
+        if: steps.detect.outputs.java == 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Java build + test
+        if: steps.detect.outputs.java == 'true'
+        working-directory: java-backend
+        run: ./mvnw -q -B test
+
+      # ---- Frontend ----
+      - uses: actions/setup-node@v4
+        if: steps.detect.outputs.frontend == 'true'
+        with:
+          node-version: '22'
+      - name: Frontend lint + test
+        if: steps.detect.outputs.frontend == 'true'
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint --if-present
+          npm test --if-present
+
+      # ---- Contract (OpenAPI) ----
+      - name: OpenAPI lint
+        if: hashFiles('openapi/openapi.yaml') != ''
+        run: npx --yes @redocly/cli@latest lint openapi/openapi.yaml

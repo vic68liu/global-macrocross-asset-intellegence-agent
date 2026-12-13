@@ -47,6 +47,13 @@ AI-Generated: quant
 4. Review：对应 owner + 契约变更需 Architect + 测试需 QA。
 5. Squash merge 到 `main`；回填 `docs/traceability.md` 的 PR 列。
 
+## 提交质量门禁（本地 + 远端）
+- **本地启用一次**：`bash scripts/install-hooks.sh`（设置 `core.hooksPath=.githooks`）
+  - `pre-commit`：冲突标记 / 密钥扫描 / `ruff`(Python) / `sqlfluff`(SQL)；缺工具自动跳过
+  - `commit-msg`：校验 Conventional Commits
+- **远端 CI**：`.github/workflows/ci.yml` 自动跑 lint + 单元/集成 + OpenAPI lint；失败阻断合并。
+- 不建议 `git commit --no-verify` 跳过；确需跳过须在 PR 说明理由。
+
 ## 契约与迁移
 - `schema/` 与 `openapi/` 由 Architect 冻结；破坏性变更先写 ADR。
 - Flyway 迁移**只增不改**；已应用版本禁止编辑或删除。

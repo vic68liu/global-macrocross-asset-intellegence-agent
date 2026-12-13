@@ -36,6 +36,9 @@
 - 合并方式：**squash**；合并后回填 traceability 的 PR 列、更新 CHANGELOG。
 
 ## 5. 门禁与评审
+- **本地提交门禁**：`bash scripts/install-hooks.sh`（`core.hooksPath=.githooks`）
+  - `pre-commit`：冲突标记 / 密钥扫描 / `ruff`(Python) / `sqlfluff`(SQL)
+  - `commit-msg`：Conventional Commits 校验
 - **CI 四道闸**：`lint → 单元 → 集成(compose) → 契约`，全绿方可合并。
 - 评审组合：目录 owner +（契约变更）Architect +（测试变更）QA。
 - 覆盖率门槛：整体 ≥70%，关键（因子/回测/飞书签名）≥90%。
