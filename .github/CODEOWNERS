@@ -1,0 +1,21 @@
+# CODEOWNERS
+# GitHub 代码所有者。默认由仓库管理员审查；下方注释记录逻辑 owner（开发期 agent）。
+#
+# 逻辑目录归属（供 Orchestrator 派发与评审参考）：
+#   docs/backlog, docs/traceability      -> PM
+#   docs/adr, schema/, openapi/          -> Architect
+#   python-core/app/ingest,store,news    -> Data
+#   python-core/app/factors,regime,backtest,api -> Quant
+#   java-backend/                        -> Backend
+#   frontend/                            -> Frontend
+#   tests/, docker-compose.yml, .github/ -> QA/DevOps
+#   docs/requirements, docs/progress     -> Orchestrator
+
+# 默认所有者（人类审批）
+* @vic68liu
+
+# 契约类变更需架构负责人把关（注释保留 agent 归属，人工强制 review）
+/docs/adr/          @vic68liu
+/schema/            @vic68liu
+/openapi/           @vic68liu
+/.github/           @vic68liu
