@@ -12,7 +12,7 @@
 | REQ-E0-004 | Python 3.12 + FastAPI `/health` 骨架 | Data | — | T-E0-02 | ⬜ |
 | REQ-E0-005 | Java Spring Boot `/health` 骨架（Maven Wrapper） | Backend | — | T-E0-02 | ✅ |
 | REQ-E0-006 | 冻结契约：DB schema + OpenAPI（阶段一最小接口） | Architect | E0-003 | T-E0-04 | ⬜ |
-| REQ-E0-007 | `.env.example` + `.gitignore`（密钥不入库） | QA/DevOps | — | T-E7-05 | ⬜ |
+| REQ-E0-007 | `.env.example` + `.gitignore`（密钥不入库） | QA/DevOps | — | T-E7-05 | ✅ |
 
 ## 出口标准
 - [ ] 三端健康检查 200、compose healthy、Flyway 幂等
