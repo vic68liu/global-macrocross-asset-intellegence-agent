@@ -1,0 +1,1 @@
+"""Global Macro Cross-Asset Intelligence — Python quant core."""
