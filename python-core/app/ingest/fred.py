@@ -1,0 +1,128 @@
+"""FRED macro ingestion (E1-004).
+
+Fetches macro series from the St. Louis Fed API and converts them into
+``macro_series`` rows. ``release_time`` is derived from FRED's ``realtime_start``
+(vintage) so that look-ahead filtering (E1-007/008) stays correct; when absent it
+falls back to the end of the observation day.
+"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Mapping
+from datetime import UTC, date, datetime, time
+from decimal import Decimal
+from typing import Any
+
+import httpx
+from sqlalchemy.orm import Session
+
+from app.store.upsert import Row, upsert_macro
+
+DEFAULT_BASE_URL = "https://api.stlouisfed.org/fred"
+
+# Internal macro key -> FRED series id. DXY uses FRED's broad dollar index proxy.
+DEFAULT_SERIES: dict[str, str] = {
+    "DXY": "DTWEXBGS",
+    "US10Y": "DGS10",
+    "US2Y": "DGS2",
+    "USDCNY": "DEXCHUS",
+    "VIX": "VIXCLS",
+}
+
+
+def _release_time(observation: Mapping[str, Any], as_of: date) -> datetime:
+    raw = observation.get("realtime_start")
+    if raw:
+        return datetime.combine(date.fromisoformat(str(raw)), time.min, tzinfo=UTC)
+    return datetime.combine(as_of, time.max, tzinfo=UTC)
+
+
+def parse_observations(
+    payload: Mapping[str, Any], *, key: str, source: str = "FRED"
+) -> list[Row]:
+    """Convert a FRED ``series/observations`` payload into macro_series rows."""
+    rows: list[Row] = []
+    for observation in payload.get("observations", []):
+        raw_value = observation.get("value")
+        if raw_value in (None, "."):
+            continue
+        as_of = date.fromisoformat(str(observation["date"]))
+        rows.append(
+            {
+                "key": key,
+                "as_of_date": as_of,
+                "release_time": _release_time(observation, as_of),
+                "value": Decimal(str(raw_value)),
+                "source": source,
+                "quality": "ok",
+            }
+        )
+    return rows
+
+
+class FredClient:
+    """Minimal FRED REST client (only what the macro ingest needs)."""
+
+    def __init__(
+        self,
+        api_key: str,
+        *,
+        base_url: str = DEFAULT_BASE_URL,
+        http_client: httpx.Client | None = None,
+        timeout: float = 10.0,
+    ) -> None:
+        if not api_key:
+            raise ValueError("FRED API key is required")
+        self.api_key = api_key
+        self.base_url = base_url.rstrip("/")
+        self._http_client = http_client
+        self._timeout = timeout
+
+    @classmethod
+    def from_env(cls, env: Mapping[str, str] | None = None) -> FredClient:
+        key = (env if env is not None else os.environ).get("FRED_API_KEY", "")
+        return cls(key)
+
+    def fetch_observations(
+        self,
+        series_id: str,
+        *,
+        start_date: date | None = None,
+        end_date: date | None = None,
+    ) -> dict[str, Any]:
+        params: dict[str, str] = {
+            "series_id": series_id,
+            "api_key": self.api_key,
+            "file_type": "json",
+        }
+        if start_date is not None:
+            params["observation_start"] = start_date.isoformat()
+        if end_date is not None:
+            params["observation_end"] = end_date.isoformat()
+
+        url = f"{self.base_url}/series/observations"
+        if self._http_client is not None:
+            response = self._http_client.get(url, params=params)
+        else:
+            with httpx.Client(timeout=self._timeout) as client:
+                response = client.get(url, params=params)
+        response.raise_for_status()
+        return response.json()
+
+
+def ingest_macro(
+    session: Session,
+    client: FredClient,
+    series: Mapping[str, str] | None = None,
+    *,
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> int:
+    """Fetch each FRED series and idempotently upsert into macro_series."""
+    mapping = dict(series or DEFAULT_SERIES)
+    total = 0
+    for key, series_id in mapping.items():
+        payload = client.fetch_observations(series_id, start_date=start_date, end_date=end_date)
+        total += upsert_macro(session, parse_observations(payload, key=key))
+    return total

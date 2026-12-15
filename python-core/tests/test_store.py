@@ -2,12 +2,10 @@
 
 from datetime import UTC, date, datetime
 
-import pytest
-from sqlalchemy import create_engine, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
 
-from app.store.models import Base, Instrument, MacroSeries, News, Price
+from app.store.models import Instrument, MacroSeries, News, Price
 from app.store.upsert import (
     upsert_instruments,
     upsert_macro,
@@ -16,18 +14,6 @@ from app.store.upsert import (
     visible_macro,
     visible_prices,
 )
-
-
-@pytest.fixture()
-def session():
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        yield session
 
 
 def _add_instrument(session: Session) -> Instrument:
