@@ -1,1 +1,1 @@
-"""Data ingestion clients (prices, macro, news)."""
+"""Data ingestion clients (prices, macro)."""

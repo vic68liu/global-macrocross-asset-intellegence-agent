@@ -1,0 +1,1 @@
+"""News ingestion, dedup, and event structuring."""
