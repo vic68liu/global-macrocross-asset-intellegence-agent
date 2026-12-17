@@ -36,7 +36,7 @@ def test_parse_observations_skips_missing_and_keeps_release_time() -> None:
     assert len(rows) == 2
     assert rows[0]["as_of_date"] == date(2024, 1, 2)
     assert rows[0]["value"] == Decimal("3.95")
-    assert rows[0]["release_time"] == datetime(2024, 1, 2, tzinfo=UTC)
+    assert rows[0]["release_time"] == datetime.combine(date(2024, 1, 2), time.max, tzinfo=UTC)
     assert rows[1]["release_time"] == datetime.combine(date(2024, 1, 4), time.max, tzinfo=UTC)
 
 
@@ -79,3 +79,9 @@ def test_ingest_macro_respects_cutoff(session) -> None:
 def test_client_requires_api_key() -> None:
     with pytest.raises(ValueError):
         FredClient(api_key="")
+
+
+def test_from_env_accepts_hyphen_name() -> None:
+    client = FredClient.from_env({"fred-key": "abc123"})
+
+    assert client.api_key == "abc123"

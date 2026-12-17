@@ -1,9 +1,10 @@
 """FRED macro ingestion (E1-004).
 
 Fetches macro series from the St. Louis Fed API and converts them into
-``macro_series`` rows. ``release_time`` is derived from FRED's ``realtime_start``
-(vintage) so that look-ahead filtering (E1-007/008) stays correct; when absent it
-falls back to the end of the observation day.
+``macro_series`` rows. FRED observations are keyed by period date, so
+``release_time`` defaults to the end of that day (UTC) — a safe lower bound for
+look-ahead filtering (E1-007/008). Revision-accurate vintages (ALFRED) are a
+future enhancement.
 """
 
 from __future__ import annotations
@@ -32,10 +33,7 @@ DEFAULT_SERIES: dict[str, str] = {
 }
 
 
-def _release_time(observation: Mapping[str, Any], as_of: date) -> datetime:
-    raw = observation.get("realtime_start")
-    if raw:
-        return datetime.combine(date.fromisoformat(str(raw)), time.min, tzinfo=UTC)
+def _release_time(as_of: date) -> datetime:
     return datetime.combine(as_of, time.max, tzinfo=UTC)
 
 
@@ -53,7 +51,7 @@ def parse_observations(
             {
                 "key": key,
                 "as_of_date": as_of,
-                "release_time": _release_time(observation, as_of),
+                "release_time": _release_time(as_of),
                 "value": Decimal(str(raw_value)),
                 "source": source,
                 "quality": "ok",
@@ -82,8 +80,15 @@ class FredClient:
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> FredClient:
-        key = (env if env is not None else os.environ).get("FRED_API_KEY", "")
-        return cls(key)
+        source = env if env is not None else os.environ
+        for name in ("FRED_API_KEY", "fred-key", "FRED_KEY", "fred_key"):
+            value = source.get(name)
+            if value:
+                return cls(value)
+        for name, value in source.items():
+            if value and name.replace("-", "_").lower() in {"fred_api_key", "fred_key"}:
+                return cls(value)
+        raise ValueError("FRED_API_KEY is not set (checked FRED_API_KEY / fred-key)")
 
     def fetch_observations(
         self,
