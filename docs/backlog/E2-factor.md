@@ -15,7 +15,7 @@
 | REQ-E2-007 | 传导规则引擎（加息/降息分类/收益率/美元/商品规则表） | Quant | E2-001 | T-E2-06 | ✅ |
 | REQ-E2-008 | 流动性/信用/实际利率因子（Fed BS/TGA/RRP/M2、HY/IG OAS、TIPS） | Quant | E1-008 | T-E2-07 | ✅ |
 | REQ-E2-009 | 行业/资金流中间层（板块相对强度、ETF 资金流、市场宽度） | Quant | E2-001 | T-E2-08 | ✅ |
-| REQ-E2-010 | 多周期趋势（短/中/长）分别计算 | Quant | E2-003 | T-E2-09 | ⬜ |
+| REQ-E2-010 | 多周期趋势（短/中/长）分别计算 | Quant | E2-003 | T-E2-09 | ✅ |
 | REQ-E2-011 | 丰富输出（risk_level/drivers/reverse_risks/to_verify） | Quant | E2-004 | T-E2-10 | ⬜ |
 
 ## 出口标准
