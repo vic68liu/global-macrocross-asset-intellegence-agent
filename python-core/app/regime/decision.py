@@ -19,6 +19,7 @@ class SignalDecision:
     confidence: float
     risk_level: str
     invalidation: tuple[str, ...]
+    contributions: dict[str, float]
 
 
 def _agreement(contributions: Mapping[str, float], label: str) -> float:
@@ -77,4 +78,5 @@ def decide(
         confidence=confidence,
         risk_level=_risk_level(confidence),
         invalidation=_invalidation(result),
+        contributions=result.contributions,
     )
