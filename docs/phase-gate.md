@@ -4,13 +4,13 @@
 > 验收记录可复制到 `docs/phase-gate/P<code>-<date>.md` 存档。
 
 ## P0 · 脚手架与基建
-- [ ] `docker compose up` 起 PostgreSQL，状态 healthy（T-E0-01）
-- [ ] Python `GET :8000/health` = 200（T-E0-02）
-- [ ] Java `GET :8080/health` = 200（T-E0-02）
-- [ ] Flyway 迁移空库成功且幂等（T-E0-03）
-- [ ] schema 与定义一致（T-E0-04）；OpenAPI 已冻结
-- [ ] `.env.example` 存在、`.gitignore` 排除密钥
-- [ ] backlog + traceability + 8 个 agent 文件已建
+- [x] `docker compose up` 起 PostgreSQL，状态 healthy（T-E0-01）
+- [x] Python `GET :8000/health` = 200（T-E0-02）
+- [x] Java `GET :8080/health` = 200（T-E0-02）
+- [x] Flyway 迁移空库成功且幂等（T-E0-03）
+- [x] schema 与定义一致（T-E0-04）；OpenAPI 已冻结
+- [x] `.env.example` 存在、`.gitignore` 排除密钥
+- [x] backlog + traceability + 8 个 agent 文件已建
 
 ## P1 · 数据层
 - [ ] ETF/指数历史入库，字段/复权正确（T-E1-01）

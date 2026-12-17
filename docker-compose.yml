@@ -12,6 +12,10 @@
 #
 # 密钥只走环境变量：可在仓库根目录创建 .env 覆盖下方开发默认值（.env 不入库）。
 # 下方默认值仅用于本地开发，切勿用于生产。
+#
+# 国内网络无法直连 Docker Hub（registry-1.docker.io 超时）时，用镜像拉取后 retag：
+#   docker pull docker.m.daocloud.io/timescale/timescaledb:latest-pg16
+#   docker tag  docker.m.daocloud.io/timescale/timescaledb:latest-pg16 timescale/timescaledb:latest-pg16
 # ============================================================================
 
 name: global-macro

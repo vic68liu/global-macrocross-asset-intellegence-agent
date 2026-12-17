@@ -7,7 +7,7 @@
 
 | Epic | 阶段 | Done / 总 Story | 状态 | 主责 |
 |---|---|---|---|---|
-| E0 脚手架与基建 | P0 | 5 / 7 | 🟠 阻塞 | Architect/DevOps/PM |
+| E0 脚手架与基建 | P0 | 7 / 7 | ✅ 完成 | Architect/DevOps/PM |
 | E1 数据层 | P1 | 0 / 10 | ⬜ 未开始 | Data |
 | E2 因子与 Regime | P2 | 0 / 11 | ⬜ 未开始 | Quant |
 | E3 信号与回测 | P3 | 0 / 7 | ⬜ 未开始 | Quant |
@@ -33,8 +33,7 @@
 
 | Story | Owner | 状态 | 阻塞原因 / 依赖 |
 |---|---|---|---|
-| REQ-E0-002 | QA/DevOps | 🟠 阻塞 | 待安装 Docker Desktop 后 `docker compose up` 验证 healthy |
-| REQ-E0-003 | Architect | ⬜ 待开始 | 依赖 REQ-E0-002（Flyway 落库） |
+| （空） | | | |
 
 ## 4. 本周/本阶段风险（红旗）
 

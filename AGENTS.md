@@ -27,6 +27,6 @@
 - 进度 / 里程碑 / 阶段门：`docs/progress.md`、`docs/milestones.md`、`docs/phase-gate.md`
 
 ## 当前状态
-- 已完成：REQ-E0-001 骨架、REQ-E0-004 Python FastAPI `/health`（3.12，`:8000`）、REQ-E0-005 Java Spring Boot `/health`（Maven Wrapper，`:8080`）、REQ-E0-006 冻结 schema+OpenAPI、REQ-E0-007 `.env.example`。
-- 待办：REQ-E0-002 需装 Docker Desktop 后验证 `docker compose up` healthy；REQ-E0-003 Flyway 落库（依赖 E0-002）。
-- 环境：Python 3.12.10 已装；Docker Desktop 未装。
+- P0 完成（E0-001…007 全部 ✅）：compose 起 TimescaleDB `healthy`、Flyway V001 幂等、Python/Java `/health` 200、契约冻结、`.env.example`。
+- 环境：Python 3.12.10；Docker Desktop 4.102.0（WSL2）。本机 Docker Hub 不可达时，用镜像 `docker.m.daocloud.io` 拉取后 `docker tag` 回原名。
+- 下一步：P1 数据层（E1）接入真实 DB/数据源；E1 离线逻辑已就绪，待集成验证。
