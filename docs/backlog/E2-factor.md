@@ -6,8 +6,8 @@
 ## Stories
 | ID | 标题 | Owner | 依赖 | 测试 | 状态 |
 |---|---|---|---|---|---|
-| REQ-E2-001 | 因子标准化（美元/利差/汇率/国内利率/VIX/北向/两融/技术） | Quant | E1-007 | T-E2-01 | ⬜ |
-| REQ-E2-002 | RegimeDetector（risk-on/off/中性） | Quant | E2-001 | T-E2-02 | ⬜ |
+| REQ-E2-001 | 因子标准化（美元/利差/汇率/国内利率/VIX/北向/两融/技术） | Quant | E1-007 | T-E2-01 | ✅ |
+| REQ-E2-002 | RegimeDetector（risk-on/off/中性） | Quant | E2-001 | T-E2-02 | ✅ |
 | REQ-E2-003 | TrendScore 加权（宏观契合+技术+新闻） | Quant | E2-002 | T-E2-03 | ⬜ |
 | REQ-E2-004 | 置信度 + 失效条件输出 | Quant | E2-003 | T-E2-04 | ⬜ |
 | REQ-E2-005 | 缺失因子中性填充与标记 | Quant | E2-001 | T-E2-05 | ⬜ |

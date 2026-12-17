@@ -1,0 +1,1 @@
+"""Regime detection and multi-horizon trend scoring."""
