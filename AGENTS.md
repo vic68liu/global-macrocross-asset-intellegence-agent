@@ -27,6 +27,7 @@
 - 进度 / 里程碑 / 阶段门：`docs/progress.md`、`docs/milestones.md`、`docs/phase-gate.md`
 
 ## 当前状态
-- P0 完成（E0-001…007 全部 ✅）：compose 起 TimescaleDB `healthy`、Flyway V001 幂等、Python/Java `/health` 200、契约冻结、`.env.example`。
-- 环境：Python 3.12.10；Docker Desktop 4.102.0（WSL2）。本机 Docker Hub 不可达时，用镜像 `docker.m.daocloud.io` 拉取后 `docker tag` 回原名。
-- 下一步：P1 数据层（E1）接入真实 DB/数据源；E1 离线逻辑已就绪，待集成验证。
+- P0 完成；E1 9/10（E1-010 官方源为渐进项）；E2 11/11 完成（标准化/Regime/趋势/置信度/缺失填充/权重配置/传导规则/流动性信用/资金流/多周期/丰富输出）。
+- 环境：Python 3.12.10 + venv；Docker Desktop 4.102.0（WSL2）；Postgres 容器已起；FRED key 可用（`fred-key`）；Docker Hub 用 `docker.m.daocloud.io` 镜像。
+- 已入库真实数据：510300/159915 行情（Sina 回退），FRED DXY/US10Y/US2Y/USDCNY/VIX（2024-01）。
+- 下一步：P3 信号与回测（E3）。
