@@ -16,6 +16,7 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.store.lookahead import filter_released
 from app.store.models import Instrument
 from app.store.upsert import Row, upsert_instruments, upsert_prices
 
@@ -372,11 +373,18 @@ def ingest_prices_from_source(
     instrument_type: str = "ETF",
     start: date | None = None,
     end: date | None = None,
+    cutoff: datetime | None = None,
 ) -> int:
-    """Fetch history from ``source`` and idempotently upsert it."""
+    """Fetch history from ``source`` and idempotently upsert it.
+
+    When ``cutoff`` is given, only rows released at or before it are persisted
+    (no look-ahead, E1-007).
+    """
     instrument = get_or_create_instrument(
         session, code=code, name=name, market=market, instrument_type=instrument_type
     )
     raw_rows = source.fetch_daily(code, start=start, end=end)
     rows = normalize_price_rows(raw_rows, instrument_id=instrument.id, source=source.name)
+    if cutoff is not None:
+        rows = filter_released(rows, cutoff)
     return upsert_prices(session, rows)

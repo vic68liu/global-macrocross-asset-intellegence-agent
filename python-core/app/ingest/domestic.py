@@ -15,6 +15,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.store.lookahead import filter_released
 from app.store.upsert import Row, upsert_macro
 
 DOMESTIC_KEYS = (
@@ -105,6 +106,7 @@ def ingest_macro_records(
     date_field: str = "date",
     value_field: str = "value",
     release_field: str | None = None,
+    cutoff: datetime | None = None,
 ) -> int:
     rows = normalize_macro_records(
         records,
@@ -114,6 +116,8 @@ def ingest_macro_records(
         value_field=value_field,
         release_field=release_field,
     )
+    if cutoff is not None:
+        rows = filter_released(rows, cutoff)
     return upsert_macro(session, rows)
 
 
@@ -122,9 +126,12 @@ def ingest_domestic_macro(
     records_by_key: Mapping[str, Sequence[Mapping[str, Any]]],
     *,
     source: str = "akshare",
+    cutoff: datetime | None = None,
 ) -> int:
     """Ingest a batch of domestic series, keyed by internal macro key."""
     total = 0
     for key, records in records_by_key.items():
-        total += ingest_macro_records(session, records, key=key, source=source)
+        total += ingest_macro_records(
+            session, records, key=key, source=source, cutoff=cutoff
+        )
     return total

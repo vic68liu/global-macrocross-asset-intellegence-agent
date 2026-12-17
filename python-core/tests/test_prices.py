@@ -61,6 +61,17 @@ def _source(payload: dict) -> EastmoneyPriceSource:
     )
 
 
+def test_ingest_respects_cutoff(session) -> None:
+    source = _source(PAYLOAD)
+    cutoff = datetime(2024, 1, 2, 12, tzinfo=UTC)
+
+    ingest_prices_from_source(session, source, code="510300", name="沪深300ETF", cutoff=cutoff)
+    session.commit()
+
+    dates = [price.trade_date for price in session.scalars(select(Price))]
+    assert dates == [date(2024, 1, 2)]
+
+
 def test_ingest_prices_from_source_is_idempotent(session) -> None:
     source = _source(PAYLOAD)
 

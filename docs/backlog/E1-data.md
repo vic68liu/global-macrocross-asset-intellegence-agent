@@ -12,7 +12,7 @@
 | REQ-E1-004 | FRED 宏观入库（DXY/美债10Y·2Y/USDCNY/VIX） | Data | E0-006 | T-E1-05 | ⬜ |
 | REQ-E1-005 | 国内利率/北向/两融入库（Shibor/LPR/DR007/国债/北向/两融） | Data | E0-006 | T-E1-01 | ⬜ |
 | REQ-E1-006 | 中英新闻 RSS 抓取与去重 | Data | E0-006 | T-E1-06 | ⬜ |
-| REQ-E1-007 | 无未来函数保证（只落 ≤ D 数据） | Data | E1-001 | T-E1-07 | ⬜ |
+| REQ-E1-007 | 无未来函数保证（只落 ≤ D 数据） | Data | E1-001 | T-E1-07 | ✅ |
 | REQ-E1-008 | 双时间戳（as_of_date + release_time） | Data | E1-001 | T-E1-08 | ✅ |
 | REQ-E1-009 | 数据质量校验（交易日历/缺口/异常/版本） | Data | E1-001 | T-E1-09 | ✅ |
 | REQ-E1-010 | 扩展一手官方宏观源（Fed/Treasury/BLS/BEA/ECB/BIS/PBOC/统计局，渐进） | Data | E1-004 | T-E1-05 | ⬜ |

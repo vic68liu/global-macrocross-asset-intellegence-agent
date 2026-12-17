@@ -60,6 +60,22 @@ def test_ingest_macro_is_idempotent(session) -> None:
     assert float(row.value) == 3.95
 
 
+def test_ingest_macro_respects_cutoff(session) -> None:
+    payload = {
+        "observations": [
+            {"date": "2024-01-02", "value": "3.95", "realtime_start": "2024-01-02"},
+            {"date": "2024-01-05", "value": "4.10", "realtime_start": "2024-01-05"},
+        ]
+    }
+    client = _client(payload)
+
+    ingest_macro(session, client, {"US10Y": "DGS10"}, cutoff=datetime(2024, 1, 3, tzinfo=UTC))
+    session.commit()
+
+    rows = list(session.scalars(select(MacroSeries)))
+    assert [row.as_of_date for row in rows] == [date(2024, 1, 2)]
+
+
 def test_client_requires_api_key() -> None:
     with pytest.raises(ValueError):
         FredClient(api_key="")

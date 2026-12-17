@@ -17,6 +17,7 @@ from typing import Any
 import httpx
 from sqlalchemy.orm import Session
 
+from app.store.lookahead import filter_released
 from app.store.upsert import Row, upsert_macro
 
 DEFAULT_BASE_URL = "https://api.stlouisfed.org/fred"
@@ -118,11 +119,15 @@ def ingest_macro(
     *,
     start_date: date | None = None,
     end_date: date | None = None,
+    cutoff: datetime | None = None,
 ) -> int:
     """Fetch each FRED series and idempotently upsert into macro_series."""
     mapping = dict(series or DEFAULT_SERIES)
     total = 0
     for key, series_id in mapping.items():
         payload = client.fetch_observations(series_id, start_date=start_date, end_date=end_date)
-        total += upsert_macro(session, parse_observations(payload, key=key))
+        rows = parse_observations(payload, key=key)
+        if cutoff is not None:
+            rows = filter_released(rows, cutoff)
+        total += upsert_macro(session, rows)
     return total
