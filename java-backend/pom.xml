@@ -28,6 +28,10 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+		<!-- Flyway 本地开发默认值（与 docker-compose/.env.example 对齐）；生产用 -D 覆盖。 -->
+		<db.url>jdbc:postgresql://localhost:5432/macro</db.url>
+		<db.user>macro</db.user>
+		<db.password>macro_dev_pw</db.password>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -47,6 +51,33 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<!-- Flyway 迁移：唯一 SQL 源在顶层 schema/（REQ-E0-003）。
+			     用法（在 java-backend 下）：./mvnw flyway:migrate  或 -Ddb.url=... 覆盖。 -->
+			<plugin>
+				<groupId>org.flywaydb</groupId>
+				<artifactId>flyway-maven-plugin</artifactId>
+				<version>${flyway.version}</version>
+				<configuration>
+					<url>${db.url}</url>
+					<user>${db.user}</user>
+					<password>${db.password}</password>
+					<locations>
+						<location>filesystem:../schema/migration</location>
+					</locations>
+				</configuration>
+				<dependencies>
+					<dependency>
+						<groupId>org.flywaydb</groupId>
+						<artifactId>flyway-database-postgresql</artifactId>
+						<version>${flyway.version}</version>
+					</dependency>
+					<dependency>
+						<groupId>org.postgresql</groupId>
+						<artifactId>postgresql</artifactId>
+						<version>${postgresql.version}</version>
+					</dependency>
+				</dependencies>
 			</plugin>
 		</plugins>
 	</build>
