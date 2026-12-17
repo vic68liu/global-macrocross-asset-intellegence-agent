@@ -9,9 +9,9 @@
 | REQ-E1-001 | ETF/指数历史入库（akshare/东财/新浪） | Data | E0-006 | T-E1-01 | ✅ |
 | REQ-E1-002 | 幂等 upsert | Data | E1-001 | T-E1-02 | ✅ |
 | REQ-E1-003 | 多源回退（akshare→东财→新浪）+ 缓存 | Data | E1-001 | T-E1-03 | ✅ |
-| REQ-E1-004 | FRED 宏观入库（DXY/美债10Y·2Y/USDCNY/VIX） | Data | E0-006 | T-E1-05 | ⬜ |
-| REQ-E1-005 | 国内利率/北向/两融入库（Shibor/LPR/DR007/国债/北向/两融） | Data | E0-006 | T-E1-01 | ⬜ |
-| REQ-E1-006 | 中英新闻 RSS 抓取与去重 | Data | E0-006 | T-E1-06 | ⬜ |
+| REQ-E1-004 | FRED 宏观入库（DXY/美债10Y·2Y/USDCNY/VIX） | Data | E0-006 | T-E1-05 | ✅ |
+| REQ-E1-005 | 国内利率/北向/两融入库（Shibor/LPR/DR007/国债/北向/两融） | Data | E0-006 | T-E1-01 | ✅ |
+| REQ-E1-006 | 中英新闻 RSS 抓取与去重 | Data | E0-006 | T-E1-06 | ✅ |
 | REQ-E1-007 | 无未来函数保证（只落 ≤ D 数据） | Data | E1-001 | T-E1-07 | ✅ |
 | REQ-E1-008 | 双时间戳（as_of_date + release_time） | Data | E1-001 | T-E1-08 | ✅ |
 | REQ-E1-009 | 数据质量校验（交易日历/缺口/异常/版本） | Data | E1-001 | T-E1-09 | ✅ |
