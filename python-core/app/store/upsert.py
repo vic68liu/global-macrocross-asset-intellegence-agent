@@ -49,7 +49,9 @@ def _upsert(
             index_elements=list(conflict_columns),
             set_={column: statement.excluded[column] for column in update_columns},
         )
-    return session.execute(statement).rowcount or 0
+    result = session.execute(statement)
+    rowcount = result.rowcount
+    return rowcount if rowcount and rowcount > 0 else len(records)
 
 
 def upsert_instruments(session: Session, rows: Iterable[Row]) -> int:

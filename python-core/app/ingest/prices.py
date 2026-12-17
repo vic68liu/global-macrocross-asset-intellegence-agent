@@ -22,6 +22,14 @@ from app.store.upsert import Row, upsert_instruments, upsert_prices
 EASTMONEY_KLINE_URL = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
 EASTMONEY_UT = "fa5fd1943c7b386f172d6893dbfba10b"
 
+# Public quote endpoints drop connections from non-browser clients; send a UA.
+HTTP_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    )
+}
+
 # A-share market close (UTC+8, no DST) in UTC.
 CN_MARKET_TZ = timezone(timedelta(hours=8))
 MARKET_CLOSE = time(15, 0)
@@ -165,10 +173,10 @@ class EastmoneyPriceSource:
             "ut": EASTMONEY_UT,
         }
         if self._http_client is not None:
-            response = self._http_client.get(EASTMONEY_KLINE_URL, params=params)
+            response = self._http_client.get(EASTMONEY_KLINE_URL, params=params, headers=HTTP_HEADERS)
         else:
             with httpx.Client(timeout=self._timeout) as client:
-                response = client.get(EASTMONEY_KLINE_URL, params=params)
+                response = client.get(EASTMONEY_KLINE_URL, params=params, headers=HTTP_HEADERS)
         response.raise_for_status()
         return parse_eastmoney_klines(response.json())
 
@@ -232,10 +240,10 @@ class SinaPriceSource:
             "datalen": str(self._datalen),
         }
         if self._http_client is not None:
-            response = self._http_client.get(SINA_KLINE_URL, params=params)
+            response = self._http_client.get(SINA_KLINE_URL, params=params, headers=HTTP_HEADERS)
         else:
             with httpx.Client(timeout=self._timeout) as client:
-                response = client.get(SINA_KLINE_URL, params=params)
+                response = client.get(SINA_KLINE_URL, params=params, headers=HTTP_HEADERS)
         response.raise_for_status()
         rows = parse_sina_klines(response.json())
         return [
