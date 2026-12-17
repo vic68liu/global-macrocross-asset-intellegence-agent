@@ -9,8 +9,10 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import (
+    JSON,
     BigInteger,
     Boolean,
     Date,
@@ -22,6 +24,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -104,5 +107,21 @@ class News(Base):
     as_of_date: Mapped[date | None] = mapped_column(Date)
     release_time: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class FactorConfig(Base):
+    __tablename__ = "factor_config"
+
+    name: Mapped[str] = mapped_column(Text, primary_key=True)
+    weight: Mapped[Decimal] = mapped_column(
+        Numeric(6, 3), nullable=False, default=Decimal(0)
+    )
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    params: Mapped[dict[str, Any]] = mapped_column(
+        JSON().with_variant(JSONB(), "postgresql"), nullable=False, default=dict
+    )
+    updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
