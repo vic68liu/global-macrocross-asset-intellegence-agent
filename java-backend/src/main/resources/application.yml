@@ -4,3 +4,15 @@ server:
 spring:
   application:
     name: macro-backend
+  datasource:
+    url: ${JDBC_URL:jdbc:postgresql://localhost:5432/macro}
+    username: ${DB_USER:macro}
+    password: ${DB_PASSWORD:macro_dev_pw}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+
+app:
+  admin:
+    password: ${ADMIN_PASSWORD:admin}

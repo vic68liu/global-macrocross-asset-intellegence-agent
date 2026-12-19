@@ -12,7 +12,7 @@
 | E2 因子与 Regime | P2 | 11 / 11 | ✅ 完成 | Quant |
 | E3 信号与回测 | P3 | 7 / 7 | ✅ 完成 | Quant |
 | E4 新闻 LLM | P4 | 10 / 10 | ✅ 完成 | Data/Quant |
-| E5 Java 后端 + Web | P5 | 0 / 7 | ⬜ 未开始 | Backend/Frontend |
+| E5 Java 后端 + Web | P5 | 7 / 7 | ✅ 完成 | Backend/Frontend |
 | E6 调度 + 飞书 + 研报 | P6 | 0 / 6 | ⬜ 未开始 | Backend |
 | E7 测试/部署/验收 | P7 | 0 / 7 | ⬜ 未开始 | QA/DevOps |
 

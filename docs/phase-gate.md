@@ -47,13 +47,13 @@
 - [ ] 抽样人工核对方向合理
 
 ## P5 · Java 后端 + Web
-- [ ] JPA roundtrip 与 schema 一致（T-E5-01）
-- [ ] `GET /api/signals` 返回预置数据（T-E5-02）
-- [ ] 未登录访问被拦（T-E5-03）
-- [ ] 配置 CRUD 落库（T-E5-04）
-- [ ] 看板三态正常（T-E5-06/T-E5-07）
-- [ ] 研报详情可展示（T-E5-06）
-- [ ] 响应符合 OpenAPI 契约（T-E5-05）
+- [x] JPA roundtrip 与 schema 一致（T-E5-01）
+- [x] `GET /api/signals` 返回预置数据（T-E5-02）
+- [x] 未登录访问被拦（T-E5-03）
+- [x] 配置 CRUD 落库（T-E5-04）
+- [x] 看板三态正常（T-E5-06/T-E5-07）
+- [x] 研报详情可展示（T-E5-06）
+- [x] 响应符合 OpenAPI 契约（T-E5-05）
 
 ## P6 · 调度 + 飞书 + 研报
 - [ ] Quartz 触发调 Python 并记录 `job_runs`（T-E6-01）
