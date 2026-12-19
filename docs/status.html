@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Global Macro Cross-Asset — Status</title>
+<style>
+  :root { --fg:#1f2937; --muted:#6b7280; --line:#e5e7eb; --ok:#059669; --warn:#d97706; --bg:#f8fafc; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; color:var(--fg); background:var(--bg); }
+  .page { max-width: 980px; margin: 0 auto; padding: 28px 24px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 26px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+  table { width:100%; border-collapse: collapse; font-size: 13px; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  th, td { text-align:left; padding: 8px 10px; border-bottom:1px solid var(--line); vertical-align: top; }
+  th { background:#f1f5f9; font-weight:600; }
+  tr:last-child td { border-bottom:none; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+  .ok { color:#065f46; background:#d1fae5; }
+  .warn { color:#92400e; background:#fef3c7; }
+  code { background:#eef2f7; padding:1px 6px; border-radius:5px; font-size:12px; }
+  .kpis { display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; }
+  .kpi { flex:1 1 150px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .kpi .n { font-size:22px; font-weight:700; }
+  .kpi .l { font-size:12px; color:var(--muted); }
+  a { color:#2563eb; text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  ul { margin:6px 0 0; padding-left: 20px; font-size:13px; }
+  li { margin:3px 0; }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Global Macro Cross-Asset Intelligence — 项目状态</h1>
+  <div class="sub">生成日期：2026-12-19 · 分支 <code>main</code> · HEAD 与 <code>origin/main</code> 同步</div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n">64 / 65</div><div class="l">Story 完成</div></div>
+    <div class="kpi"><div class="n">143</div><div class="l">Python 测试 · 95% 覆盖率</div></div>
+    <div class="kpi"><div class="n">15</div><div class="l">Java 测试</div></div>
+    <div class="kpi"><div class="n">6</div><div class="l">前端测试</div></div>
+  </div>
+
+  <h2>Epic 进度</h2>
+  <table>
+    <thead><tr><th>Epic</th><th>阶段</th><th>完成</th><th>状态</th><th>关键产出</th></tr></thead>
+    <tbody>
+      <tr><td>E0 脚手架与基建</td><td>P0</td><td>7/7</td><td><span class="badge ok">✅</span></td><td>compose+TimescaleDB、Flyway、Python/Java /health、冻结 schema+OpenAPI、.env.example</td></tr>
+      <tr><td>E1 数据层</td><td>P1</td><td>9/10</td><td><span class="badge warn">🟡</span></td><td>行情(东财/新浪/akshare)+回退+缓存、FRED 宏观、国内宏观归一、RSS 去重、双时间戳/防前视、质量校验</td></tr>
+      <tr><td>E2 因子与 Regime</td><td>P2</td><td>11/11</td><td><span class="badge ok">✅</span></td><td>标准化、Regime、趋势加权、置信度/失效、缺失填充、权重配置、传导规则、流动性/信用/实际利率、资金流、多周期、富输出</td></tr>
+      <tr><td>E3 信号与回测</td><td>P3</td><td>7/7</td><td><span class="badge ok">✅</span></td><td>walk-forward、成本/滑点/印花税、T+1/涨跌停/停牌、复权、绩效、防未来函数、可复现+报告</td></tr>
+      <tr><td>E4 新闻 LLM</td><td>P4</td><td>10/10</td><td><span class="badge ok">✅</span></td><td>结构化 schema、越界裁剪、事件枚举、失败降级、预期差、去重防重复加分</td></tr>
+      <tr><td>E5 后端与 Web</td><td>P5</td><td>7/7</td><td><span class="badge ok">✅</span></td><td>JPA 实体、/api/signals、Security、配置 CRUD、OpenAPI 契约、Vue 看板/研报三态</td></tr>
+      <tr><td>E6 调度/飞书/研报</td><td>P6</td><td>6/6</td><td><span class="badge ok">✅</span></td><td>Quartz→Python、job_runs、飞书签名/重试、阈值告警、研报入库</td></tr>
+      <tr><td>E7 测试/部署/验收</td><td>P7</td><td>7/7</td><td><span class="badge ok">✅</span></td><td>单元/集成/E2E、CI 四道闸、覆盖率、README 一键、安全</td></tr>
+    </tbody>
+  </table>
+
+  <h2>阶段门</h2>
+  <table>
+    <thead><tr><th>阶段</th><th>结论</th></tr></thead>
+    <tbody>
+      <tr><td>P0 / P2 / P3 / P4 / P5</td><td>✅ 全部通过</td></tr>
+      <tr><td>P1</td><td>🟡 行情/幂等/回退/新闻/防前视/抽样 已验；国内宏观真实抓取待补</td></tr>
+      <tr><td>P6</td><td>✅ 除「真实飞书测试消息」外通过（签名/重试已验）</td></tr>
+      <tr><td>P7</td><td>🟡 实现完成；待「全新机器 README 实跑」「CI 首次远端运行」</td></tr>
+    </tbody>
+  </table>
+
+  <h2>就绪功能 URL（本地运行）</h2>
+  <table>
+    <thead><tr><th>功能</th><th>URL</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>前端看板</td><td><a href="http://localhost:5173">http://localhost:5173</a></td><td>Vue 3 信号看板（/signals 代理到 8080）</td></tr>
+      <tr><td>Java 健康</td><td><a href="http://localhost:8080/health">http://localhost:8080/health</a></td><td>Spring Boot liveness</td></tr>
+      <tr><td>信号 API（契约）</td><td><a href="http://localhost:8080/signals">http://localhost:8080/signals</a></td><td>GET 信号列表（OpenAPI）</td></tr>
+      <tr><td>信号 API（别名）</td><td><a href="http://localhost:8080/api/signals">http://localhost:8080/api/signals</a></td><td>GET 信号列表</td></tr>
+      <tr><td>研报 API</td><td><a href="http://localhost:8080/api/reports">http://localhost:8080/api/reports</a></td><td>GET 研报列表</td></tr>
+      <tr><td>配置 CRUD（需鉴权）</td><td><a href="http://localhost:8080/api/admin/factors">http://localhost:8080/api/admin/factors</a></td><td>admin/admin Basic Auth</td></tr>
+      <tr><td>Python 健康</td><td><a href="http://localhost:8000/health">http://localhost:8000/health</a></td><td>FastAPI liveness</td></tr>
+      <tr><td>Python API 文档</td><td><a href="http://localhost:8000/docs">http://localhost:8000/docs</a></td><td>Swagger UI</td></tr>
+    </tbody>
+  </table>
+
+  <h2>基础设施与数据</h2>
+  <ul>
+    <li>Python 3.12.10 + venv；Docker Desktop 4.102.0（WSL2）；PostgreSQL 16 + TimescaleDB（容器 <code>healthy</code>）。</li>
+    <li>Flyway <code>V001</code> 已应用且幂等：9 张业务表 + <code>flyway_schema_history</code>；<code>prices</code>/<code>macro_series</code> 为 hypertable。</li>
+    <li>真实数据：<code>510300</code>/<code>159915</code> 行情（Sina 回退，14 行）；FRED DXY/US10Y/US2Y/USDCNY/VIX（2024-01，约 106 行）。</li>
+    <li>CI 四道闸：lint → 单元 → 集成(Postgres service) → 契约(OpenAPI)。</li>
+  </ul>
+
+  <h2>剩余事项（外部/人工）</h2>
+  <ul>
+    <li>全新机器按 README 快速开始实跑（T-E7-04）。</li>
+    <li>配置真实飞书 Webhook 并收到测试消息（P6 门）。</li>
+    <li>首次推送后的 GitHub Actions 远端全绿确认。</li>
+    <li>E1-010：逐步接入 Fed/Treasury/BLS/BEA/ECB/BIS/PBOC/统计局一手源。</li>
+  </ul>
+</main>
+</body>
+</html>
