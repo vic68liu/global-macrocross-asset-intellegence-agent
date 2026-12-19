@@ -10,7 +10,7 @@
 | E0 脚手架与基建 | P0 | 7 / 7 | ✅ 完成 | Architect/DevOps/PM |
 | E1 数据层 | P1 | 9 / 10 | 🟡 进行中 | Data |
 | E2 因子与 Regime | P2 | 11 / 11 | ✅ 完成 | Quant |
-| E3 信号与回测 | P3 | 4 / 7 | 🟡 进行中 | Quant |
+| E3 信号与回测 | P3 | 5 / 7 | 🟡 进行中 | Quant |
 | E4 新闻 LLM | P4 | 0 / 10 | ⬜ 未开始 | Data/Quant |
 | E5 Java 后端 + Web | P5 | 0 / 7 | ⬜ 未开始 | Backend/Frontend |
 | E6 调度 + 飞书 + 研报 | P6 | 0 / 6 | ⬜ 未开始 | Backend |
