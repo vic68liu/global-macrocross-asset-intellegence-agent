@@ -28,6 +28,8 @@
   a:hover { text-decoration:underline; }
   ul { margin:6px 0 0; padding-left: 20px; font-size:13px; }
   li { margin:3px 0; }
+  .eq { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-top:6px;
+        font-family: ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; white-space:pre-wrap; line-height:1.6; }
 </style>
 </head>
 <body>
@@ -41,6 +43,47 @@
     <div class="kpi"><div class="n">15</div><div class="l">Java 测试</div></div>
     <div class="kpi"><div class="n">6</div><div class="l">前端测试</div></div>
   </div>
+
+  <h2>案例：159659 纳斯达克100ETF招商（因子 → 结果 可追溯）</h2>
+  <div class="sub">最新收盘 <b>2.291</b> @2026-12-18 · 近20日 <b>+3.24%</b> · 886 根 · Regime <b>neutral</b> (score −0.193)</div>
+
+  <h3 style="font-size:14px;margin:16px 0 8px;">1) 数据来源（事实链接）</h3>
+  <table>
+    <thead><tr><th>事实</th><th>值</th><th>来源</th></tr></thead>
+    <tbody>
+      <tr><td>价格 / 动量</td><td>2.291；20日 +3.24%；886 根（2023-04-25→2026-12-18）</td><td><a href="https://quote.eastmoney.com/sz159659.html">东方财富 159659</a>（备用 <a href="https://finance.sina.com.cn/realstock/company/sz159659/nc.shtml">新浪</a>）</td></tr>
+      <tr><td>DXY（代理）</td><td>125.16 @2026-12-11 · z=+1.00</td><td><a href="https://fred.stlouisfed.org/series/DTWEXBGS">FRED DTWEXBGS</a></td></tr>
+      <tr><td>US10Y</td><td>4.99 @2026-12-17 · z=−0.43</td><td><a href="https://fred.stlouisfed.org/series/DGS10">FRED DGS10</a></td></tr>
+      <tr><td>US2Y</td><td>4.81 @2026-12-17 · z=+0.65</td><td><a href="https://fred.stlouisfed.org/series/DGS2">FRED DGS2</a></td></tr>
+      <tr><td>USDCNY</td><td>6.6808 @2026-12-11 · z=+0.02</td><td><a href="https://fred.stlouisfed.org/series/DEXCHUS">FRED DEXCHUS</a></td></tr>
+      <tr><td>VIX</td><td>20.38 @2026-12-17 · z=+0.01</td><td><a href="https://fred.stlouisfed.org/series/VIXCLS">FRED VIXCLS</a></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-size:14px;margin:16px 0 8px;">2) 因子 → 信号 → 各周期贡献</h3>
+  <table>
+    <thead><tr><th>因子</th><th>依据</th><th>信号</th><th>short (w→贡献)</th><th>medium (w→贡献)</th><th>long (w→贡献)</th></tr></thead>
+    <tbody>
+      <tr><td>technical</td><td>159659 日收益 z = +0.71</td><td><b>+0.714</b></td><td>3.0 → <b>+2.142</b></td><td>1.0 → +0.714</td><td>0.8 → +0.571</td></tr>
+      <tr><td>macro</td><td>(rates+usd)/2</td><td><b>−0.309</b></td><td>0.5 → −0.155</td><td>1.0 → <b>−0.309</b></td><td>2.0 → <b>−0.619</b></td></tr>
+      <tr><td>rates</td><td>(−zUS10Y −zUS2Y)/2 = (0.43−0.65)/2</td><td>−0.109</td><td>1.0 → −0.109</td><td>1.0 → −0.109</td><td>1.2 → −0.131</td></tr>
+      <tr><td>usd</td><td>(−zDXY −zUSDCNY)/2 = (−1.00−0.02)/2</td><td><b>−0.510</b></td><td>1.0 → <b>−0.510</b></td><td>1.0 → <b>−0.510</b></td><td>1.0 → <b>−0.510</b></td></tr>
+      <tr><td>credit</td><td>−zVIX = −0.01</td><td>−0.010</td><td>1.0 → −0.010</td><td>1.0 → −0.010</td><td>1.2 → −0.012</td></tr>
+      <tr><td>liquidity / news</td><td>缺数据（计入 to_verify）</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-size:14px;margin:16px 0 8px;">3) 结果由贡献直接算出</h3>
+  <div class="eq">short : Σ贡献 = 2.142 −0.155 −0.109 −0.510 −0.010 = 1.358 ; Σw = 6.5 → 50 + 50×(1.358/6.5) = 60.45 → bullish
+medium: Σ = 0.714 −0.309 −0.109 −0.510 −0.010 = −0.224 ; Σw = 5.0 → 47.76 → neutral
+long  : Σ = 0.571 −0.619 −0.131 −0.510 −0.012 = −0.701 ; Σw = 6.2 → 44.35 → neutral
+
+regime: (vix −0.010 + usd −1.000 + us10y +0.432) / 3 = −0.193 → neutral
+conf  : 0.5·magnitude + 0.3·agreement + 0.2·coverage
+        short 0.5×0.209+0.3×0.732+0.2×(5/7)=0.467 · medium 0.5×0.045+0.2×(5/7)=0.165 · long 0.5×0.113+0.2×(5/7)=0.199</div>
+
+  <div class="sub" style="margin-top:8px;">代码位置（可审计）：z-score <code>factors/standardize.py:15</code> · FRED 映射 <code>ingest/fred.py:27</code> · Regime <code>regime/detector.py:16,59</code> · 维度权重 <code>regime/trend.py:13</code> · 周期权重 <code>regime/horizons.py:16</code> · 置信度 <code>regime/decision.py:73</code> · 富输出 <code>regime/output.py:29</code></div>
+  <div class="sub">注意：强美元按“风险压制”简化；对 QDII，人民币贬值(USDCNY↑)会抬升人民币计价收益，本模型未拆分该汇率收益；评分为 PoC，仅供参考。</div>
 
   <h2>Epic 进度</h2>
   <table>
