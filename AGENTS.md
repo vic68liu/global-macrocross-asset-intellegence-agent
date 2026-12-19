@@ -27,7 +27,7 @@
 - 进度 / 里程碑 / 阶段门：`docs/progress.md`、`docs/milestones.md`、`docs/phase-gate.md`
 
 ## 当前状态
-- P0 完成；E1 9/10（E1-010 官方源为渐进项）；E2 11/11 完成（标准化/Regime/趋势/置信度/缺失填充/权重配置/传导规则/流动性信用/资金流/多周期/丰富输出）。
-- 环境：Python 3.12.10 + venv；Docker Desktop 4.102.0（WSL2）；Postgres 容器已起；FRED key 可用（`fred-key`）；Docker Hub 用 `docker.m.daocloud.io` 镜像。
-- 已入库真实数据：510300/159915 行情（Sina 回退），FRED DXY/US10Y/US2Y/USDCNY/VIX（2024-01）。
-- 下一步：P3 信号与回测（E3）。
+- P0–P7 主体完成：E0 7/7、E1 9/10（E1-010 官方源渐进）、E2 11/11、E3 7/7、E4 10/10、E5 7/7、E6 6/6、E7 7/7。
+- 测试：Python 143（覆盖率 95%）、Java 15、前端 6；CI 四道闸（lint/单测/集成/契约）已配置。
+- 环境：Python 3.12.10 + venv；Docker Desktop 4.102.0（WSL2）；Postgres 容器；FRED key（`fred-key`）；Docker Hub 用 daocloud 镜像。
+- 待人工/外部验证：全新机器按 README 实跑、真实飞书测试消息、CI 首次远端运行。

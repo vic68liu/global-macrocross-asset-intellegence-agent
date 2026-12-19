@@ -75,6 +75,44 @@ data/              本地数据缓存/快照 — gitignored
 - Maven 使用 Wrapper（本机未装 mvn）
 - 密钥（后续提供，全部走环境变量）：`OPENAI_BASE_URL/API_KEY/MODEL`、`FRED_API_KEY`、`FEISHU_WEBHOOK(/SECRET)`、可选 `TUSHARE_TOKEN`
 
+## 快速开始（本地）
+
+```bash
+# 1) 数据库（国内拉不到 Docker Hub 时先按 docker-compose.yml 注释用镜像 retag）
+cp .env.example .env
+docker compose up -d && docker compose ps          # macro-postgres 应为 healthy
+
+# 2) Schema（Flyway 指向顶层 schema/）
+cd java-backend && ./mvnw -B flyway:migrate && cd ..
+
+# 3) Python 内核（3.12）
+cd python-core
+py -3.12 -m venv .venv
+./.venv/Scripts/python -m pip install -e ".[dev]"
+./.venv/Scripts/python -m uvicorn app.main:app --port 8000   # GET /health -> 200
+
+# 4) Java 后端
+cd java-backend && ./mvnw spring-boot:run                     # GET :8080/health
+
+# 5) 前端
+cd frontend && npm install && npm run dev
+```
+
+**测试**（CI 四道闸同款）：
+
+```bash
+cd python-core && ./.venv/Scripts/python -m pytest --cov=app --cov-fail-under=70
+cd java-backend && ./mvnw -B test
+cd frontend && npm test
+npx @redocly/cli lint openapi/openapi.yaml
+```
+
+> 无 Docker 时，Python 的 Postgres 集成/E2E 测试会自动跳过；单元测试仍可全绿。
+
+## 免责声明
+
+本系统输出「看多/中性/看空 + 置信度 + 驱动 + 失效条件」，仅供研究参考，**不构成任何投资建议**，不自动下单。数据可能延迟或有误，市场有风险，决策请自行独立判断。
+
 ## 状态
 
-规划与治理脚手架生成中。具体实现将在 P0 起按里程碑推进，并以测试与阶段门验收。
+P0–P7 主体已实现并按阶段门验收；数据库/集成/E2E 测试依赖 Docker，可在无 Docker 环境自动跳过。详见 `docs/progress.md` 与 `docs/phase-gate.md`。

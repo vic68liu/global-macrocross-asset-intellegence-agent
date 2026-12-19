@@ -111,6 +111,27 @@ class News(Base):
     )
 
 
+class Signal(Base):
+    __tablename__ = "signals"
+
+    instrument_id: Mapped[int] = mapped_column(
+        _bigint(),
+        ForeignKey("instruments.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    as_of_date: Mapped[date] = mapped_column(Date, primary_key=True)
+    horizon: Mapped[str] = mapped_column(Text, primary_key=True)
+    regime: Mapped[str | None] = mapped_column(Text)
+    score: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    label: Mapped[str | None] = mapped_column(Text)
+    confidence: Mapped[Decimal | None] = mapped_column(Numeric(4, 3))
+    risk_level: Mapped[str | None] = mapped_column(Text)
+    invalidation: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
 class FactorConfig(Base):
     __tablename__ = "factor_config"
 
