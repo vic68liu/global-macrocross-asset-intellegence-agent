@@ -11,6 +11,8 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from app.backtest.costs import CostModel
+
 PositionFn = Callable[[Sequence[float]], float]
 
 
@@ -70,6 +72,7 @@ def run_walk_forward(
     strategy: PositionFn,
     step: int | None = None,
     cost: float = 0.0,
+    cost_model: CostModel | None = None,
 ) -> list[FoldResult]:
     """Evaluate ``strategy`` on each test fold; history is strictly causal."""
     results: list[FoldResult] = []
@@ -82,8 +85,9 @@ def run_walk_forward(
             position = max(-1.0, min(1.0, strategy(history)))
             if position != previous_position:
                 trades += 1
-            strategy_return = position * returns[index] - cost * abs(position - previous_position)
-            equity *= 1.0 + strategy_return
+            delta = position - previous_position
+            trade_cost = cost_model.cost(delta) if cost_model is not None else cost * abs(delta)
+            equity *= 1.0 + position * returns[index] - trade_cost
             previous_position = position
         results.append(FoldResult(fold=fold, total_return=equity - 1.0, n_trades=trades))
     return results
