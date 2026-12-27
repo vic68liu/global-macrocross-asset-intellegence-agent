@@ -1,0 +1,508 @@
+下面整理成一份正式技术设计文档，适合保存到 Git 仓库的 `docs/quality/` 目录，也可以作为后续开发 Polyglot Code Quality Verification Agent 的实施蓝本。
+
+# Polyglot Code Quality Verification Agent
+
+## 多语言代码质量验证体系设计与实施方案 V1.0
+
+**Document Type:** Technical Design & Implementation Guide\
+**Scope:** Enterprise SDLC / AI Software Factory\
+**Languages:** Java, Python, JavaScript, TypeScript, Go, C#, C/C++, Kotlin, SQL, Ruby, PHP, Rust\
+**Architecture:** Language-independent orchestration + Language-specific analysis\
+**Integration:** Jenkins + SonarQube + SAST + SCA + AI Agents
+
+---
+
+# 1. 项目目标
+
+建立一套统一的、多语言代码质量验证体系，用于验证 AI Agent 或开发人员生成的代码是否符合企业工程质量要求。
+
+系统需要覆盖：
+
+1. 代码正确性（Correctness）
+2. 代码可维护性（Maintainability）
+3. 代码安全性（Security）
+4. 自动化测试质量（Test Quality）
+5. 架构一致性（Architecture Compliance）
+6. 性能与可靠性（Performance & Reliability）
+7. 第三方依赖质量（Dependency Quality）
+8. 编码规范（Coding Standards）
+
+核心目标：
+
+- 支持多种主流编程语言。
+- 使用统一的质量策略和报告格式。
+- 与 Jenkins、Git、Jira、Pull Request 集成。
+- 使用静态分析和自动化测试提供客观证据。
+- 使用 AI Agent 分析业务逻辑和复杂代码问题。
+- 支持 PR Quality Gate。
+- 防止低质量代码进入主分支。
+
+核心设计原则：
+
+**Language-independent orchestration + Language-specific analysis**
+
+即统一质量管理平台，但每种语言使用最合适的分析工具。
+
+# 2. 总体架构
+
+```
+                    Source Code / PR
+                           |
+                           v
+                 Language Detection
+                           |
+                           v
+                  Quality Orchestrator
+                           |
+        +------------------+------------------+
+        |                  |                  |
+        v                  v                  v
+   Static Analysis    Automated Tests    Security Scan
+        |                  |                  |
+        v                  v                  v
+   SonarQube           Test Reports       SAST / SCA
+        |                  |                  |
+        +------------------+------------------+
+                           |
+                           v
+                  Architecture Analysis
+                           |
+                           v
+                  AI Quality Review
+                           |
+                           v
+                  Quality Aggregation
+                           |
+                           v
+                    Quality Gate
+                      /      \
+                     /        \
+                   PASS       FAIL
+                    |           |
+                    v           v
+                 PR Merge    Fix / Review
+```
+
+主要组件：
+
+| Component             | Responsibility  |
+| --------------------- | --------------- |
+| Language Detector     | 自动识别代码语言        |
+| Quality Orchestrator  | 统一执行质量检查        |
+| Static Analyzer       | 检查 Bug、代码异味、复杂度 |
+| Test Runner           | 执行自动化测试         |
+| SAST                  | 静态应用安全分析        |
+| SCA                   | 第三方依赖漏洞和许可证分析   |
+| Architecture Analyzer | 检查架构边界和依赖       |
+| AI Quality Agent      | 业务逻辑和复杂代码审查     |
+| Quality Aggregator    | 汇总分析结果          |
+| Quality Gate          | 判断是否允许 PR 合并    |
+
+# 3. 多语言工具矩阵
+
+推荐采用成熟的语言专用工具。
+
+| Language   | Static Analysis / Lint   | Formatting    | Testing        |
+| ---------- | ------------------------ | ------------- | -------------- |
+| Java       | SonarQube, SpotBugs, PMD | Spotless      | JUnit          |
+| Python     | Ruff, Pylint, mypy       | Ruff          | pytest         |
+| JavaScript | ESLint                   | Prettier      | Jest, Vitest   |
+| TypeScript | ESLint, tsc              | Prettier      | Jest, Vitest   |
+| Go         | golangci-lint, go vet    | gofmt         | go test        |
+| C#         | Roslyn analyzers         | dotnet format | xUnit, NUnit   |
+| C/C++      | clang-tidy, Cppcheck     | clang-format  | GoogleTest     |
+| Kotlin     | Detekt, ktlint           | ktlint        | JUnit          |
+| SQL        | SQLFluff, SQLGlot        | SQLFluff      | Database tests |
+| Ruby       | RuboCop                  | RuboCop       | RSpec          |
+| PHP        | PHPStan, PHP_CodeSniffer | PHP-CS-Fixer  | PHPUnit        |
+| Rust       | Clippy                   | rustfmt       | cargo test     |
+
+推荐平台：
+
+- SonarQube：统一代码质量分析。
+- Semgrep：自定义规则和安全扫描。
+- Snyk / OWASP Dependency-Check：依赖漏洞分析。
+- Jenkins：Pipeline 编排。
+- OpenTelemetry：运行时可观测性。
+
+官方资料：
+
+- [https://docs.sonarsource.com/](https://docs.sonarsource.com/)
+- [https://semgrep.dev/docs/](https://semgrep.dev/docs/)
+- [https://docs.snyk.io/](https://docs.snyk.io/)
+- [https://owasp.org/www-project-dependency-check/](https://owasp.org/www-project-dependency-check/)
+- [https://www.jenkins.io/doc/](https://www.jenkins.io/doc/)
+- [https://opentelemetry.io/docs/](https://opentelemetry.io/docs/)
+
+# 4. 代码质量验证维度
+
+| Dimension       | Verification | Metrics                        |
+| --------------- | ------------ | ------------------------------ |
+| Correctness     | 是否符合需求       | 测试通过率、缺陷率                      |
+| Reliability     | 异常处理是否正确     | Bug、异常处理覆盖                     |
+| Maintainability | 是否容易理解和修改    | Complexity、Duplication         |
+| Security        | 是否存在安全漏洞     | SAST、Secrets、OWASP             |
+| Testability     | 是否具备充分测试     | Line/Branch Coverage           |
+| Performance     | 是否满足性能要求     | Latency、CPU、Memory             |
+| Architecture    | 是否遵循架构规范     | Coupling、Dependency Violations |
+| Compliance      | 是否符合企业政策     | License、Coding Standards       |
+
+注意：
+
+代码覆盖率不能直接代表代码质量。100% Coverage 不等于所有重要业务场景都已验证。
+
+# 5. Quality Gate 设计
+
+建议首先使用以下质量门槛作为项目初始目标。
+
+| Quality Indicator                 | Target       | Action      |
+| --------------------------------- | ------------ | ----------- |
+| Critical Security Vulnerabilities | 0            | Block       |
+| Critical Bugs                     | 0            | Block       |
+| High-risk Secrets Exposure        | 0            | Block       |
+| P0/P1 Tests                       | 100% Pass    | Block       |
+| New Code Coverage                 | >= 80%       | Policy Gate |
+| New Code Duplication              | <= 3%        | Review      |
+| Critical Architecture Violations  | 0            | Block       |
+| License Policy Violations         | 0            | Block       |
+| High-risk Dependencies            | 0 unresolved | Block       |
+
+这些指标是建议的初始项目标准，不是所有企业通用的行业标准。
+
+## 5.1 New Code Quality Gate
+
+建议采用 New Code Quality Gate：
+
+- 只重点检查当前 PR 引入的代码。
+- 保留现有代码质量基线。
+- 不允许新代码引入严重安全问题。
+- 对历史技术债务建立单独改进计划。
+- 逐步提高整个项目的质量水平。
+
+# 6. 推荐技术平台
+
+| Platform               | Role                              |
+| ---------------------- | --------------------------------- |
+| SonarQube              | Code Quality / Static Analysis    |
+| Semgrep                | SAST / Custom Security Rules      |
+| Snyk                   | Dependency Vulnerability Analysis |
+| OWASP Dependency-Check | Dependency Vulnerability Analysis |
+| Jenkins                | Pipeline Orchestration            |
+| OpenTelemetry          | Runtime Observability             |
+
+建议首先部署 SonarQube、Jenkins 和基础语言分析工具，再逐步引入 AI Agent。
+
+# 7. Jenkins Pipeline 设计
+
+建议将质量检查封装为可复用 Pipeline。
+
+```
+pipeline {
+    agent any
+
+    stages {
+        stage('Detect Languages') {
+            steps {
+                sh './scripts/detect-languages.sh'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh './scripts/build.sh'
+            }
+        }
+
+        stage('Format and Lint') {
+            steps {
+                sh './scripts/lint.sh'
+            }
+        }
+
+        stage('Unit and Integration Tests') {
+            steps {
+                sh './scripts/test.sh'
+            }
+        }
+
+        stage('Code Quality') {
+            steps {
+                sh './scripts/sonar-scan.sh'
+            }
+        }
+
+        stage('Security Scan') {
+            steps {
+                sh './scripts/sast-scan.sh'
+            }
+        }
+
+        stage('Dependency Scan') {
+            steps {
+                sh './scripts/sca-scan.sh'
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                sh './scripts/quality-gate.sh'
+            }
+        }
+    }
+}
+```
+
+这是流程骨架，实际脚本需要根据项目语言、工具版本和凭证配置实现。
+
+# 8. 推荐项目目录
+
+```
+repository/
+├── AGENTS.md
+├── .quality/
+│   ├── quality-policy.yaml
+│   ├── language-matrix.yaml
+│   └── security-policy.yaml
+├── scripts/
+│   ├── detect-languages.sh
+│   ├── build.sh
+│   ├── lint.sh
+│   ├── test.sh
+│   ├── sonar-scan.sh
+│   ├── sast-scan.sh
+│   ├── sca-scan.sh
+│   └── quality-gate.sh
+├── tests/
+├── reports/
+└── Jenkinsfile
+```
+
+建议将这些配置纳入 Git 管理，使不同项目可以共享质量标准。
+
+# 9. AI Code Quality Verification Agent
+
+## 9.1 设计目标
+
+传统静态分析工具主要发现已知规则和模式的问题。
+
+AI Agent 应重点负责：
+
+- 需求与实现的一致性。
+- 复杂业务逻辑检查。
+- 设计模式和代码结构审查。
+- 异常处理完整性。
+- 测试用例充分性。
+- 架构规范一致性。
+- 性能风险分析。
+
+AI Agent 不能替代 SonarQube、SAST 或自动化测试。
+
+## 9.2 Agent 架构
+
+```
+               Quality Orchestrator
+                       |
+      +----------------+----------------+
+      |                |                |
+      v                v                v
+  Code Review      Business Logic    Security Review
+      Agent          Agent              Agent
+      |                |                |
+      +----------------+----------------+
+                       |
+      +----------------+----------------+
+      |                |                |
+      v                v                v
+ Architecture       Test Quality     Performance
+    Agent              Agent            Agent
+      |                |                |
+      +----------------+----------------+
+                       |
+                       v
+                Quality Aggregator
+                       |
+                       v
+                  Final Report
+```
+
+## 9.3 Agent 输入
+
+- Git Diff
+- Jira Requirements
+- Acceptance Criteria
+- Source Code
+- Unit Test Results
+- Integration Test Results
+- SonarQube Reports
+- SAST Reports
+- SCA Reports
+- Architecture Rules
+
+## 9.4 Agent 输出
+
+每条发现都应该包含：
+
+- Finding ID
+- File Path
+- Line Number
+- Category
+- Severity
+- Confidence
+- Evidence
+- Recommendation
+- Verification Status
+
+示例：
+
+```
+{
+  "finding_id": "CQ-001",
+  "file": "src/service/OrderService.java",
+  "line": 125,
+  "category": "business_logic",
+  "severity": "high",
+  "confidence": 0.96,
+  "description": "The implementation does not validate order status before payment.",
+  "evidence": "Payment is invoked without checking the current order state.",
+  "recommendation": "Validate order status before invoking payment.",
+  "verification_required": true
+}
+```
+
+必须区分：
+
+1. Tool-confirmed findings
+2. AI-suspected findings
+3. Human-reviewed findings
+
+未经验证的 AI 推断不应直接作为自动阻断 PR 的依据。
+
+# 10. SDLC 集成
+
+建议将代码质量验证集成到现有 AI Software Factory。
+
+```
+Jira Story
+    |
+    v
+Requirement Analysis Agent
+    |
+    v
+OpenCode / Copilot Development
+    |
+    v
+Test Generation Agent
+    |
+    v
+Polyglot Code Quality Agent
+    |
+    v
+Jenkins Quality Pipeline
+    |
+    v
+AI Code Review + Human Review
+    |
+    v
+PR Approval
+    |
+    v
+Merge
+```
+
+推荐职责分离：
+
+| Agent                 | Responsibility |
+| --------------------- | -------------- |
+| Requirement Agent     | 需求分析           |
+| Development Agent     | 代码开发           |
+| Test Generation Agent | 测试设计和生成        |
+| Code Quality Agent    | 代码质量验证         |
+| Security Agent        | 安全检查           |
+| Architecture Agent    | 架构规范检查         |
+| Release Agent         | 发布检查           |
+
+# 11. Quality Scorecard
+
+建议使用统一评分模型，用于观察项目质量趋势。
+
+| Category                               | Weight |
+| -------------------------------------- | ------ |
+| Correctness and Requirement Compliance | 25%    |
+| Testing and Test Quality               | 20%    |
+| Security                               | 20%    |
+| Maintainability                        | 15%    |
+| Architecture                           | 10%    |
+| Performance and Reliability            | 10%    |
+| Total                                  | 100%   |
+
+评分不应替代强制质量门槛。
+
+例如，即使某个 PR 的综合分数很高，只要存在 Critical Security Vulnerability，仍然必须阻止合并。
+
+# 12. 实施路线图
+
+| Phase | Work                                    | Estimated Duration |
+| ----- | --------------------------------------- | ------------------ |
+| P1    | SonarQube + Jenkins Integration         | 2–3 days           |
+| P2    | Language Detection + Lint/Test Adapters | 2–4 days           |
+| P3    | SAST + SCA Integration                  | 2–3 days           |
+| P4    | Quality Gate + Unified Report           | 2–3 days           |
+| P5    | AI Code Quality Agent                   | 3–5 days           |
+| P6    | PR/Jira Integration                     | 2–3 days           |
+
+以上为小规模工程团队的初步估算，前提是 Jenkins 已经可用，不包括大规模企业部署和采购流程。
+
+# 13. 推荐 MVP
+
+第一阶段不建议一次实现所有语言和所有 Agent。
+
+建议先完成：
+
+1. SonarQube 集成。
+2. Jenkins Quality Pipeline。
+3. Java 和 Python 两种语言支持。
+4. Unit Test + Coverage。
+5. SAST + SCA。
+6. PR Quality Gate。
+7. 统一 JSON 质量报告。
+8. 基础 AI Code Review Agent。
+
+第二阶段扩展 JavaScript、TypeScript、Go、C#、C/C++ 等语言。
+
+# 14. 最终交付物
+
+项目最终应包含：
+
+| Deliverable            | Description                   |
+| ---------------------- | ----------------------------- |
+| quality-policy.yaml    | 统一质量策略                        |
+| language-matrix.yaml   | 语言与工具映射                       |
+| Jenkins Shared Library | 可复用质量 Pipeline                |
+| SonarQube Integration  | 静态分析集成                        |
+| SAST/SCA Integration   | 安全扫描集成                        |
+| SKILL.md               | OpenCode/OpenClaw Agent Skill |
+| AI Review Prompts      | AI 代码质量审查提示词                  |
+| quality-report.json    | 标准化机器可读报告                     |
+| quality-dashboard      | 质量趋势展示                        |
+| quality-gate.sh        | 质量门槛执行脚本                      |
+
+# 15. 结论
+
+企业多语言代码质量验证不应该依赖单一工具，也不应该只依赖 AI Code Review。
+
+推荐采用以下组合：
+
+- SonarQube：代码质量。
+- Semgrep：安全规则。
+- Snyk / OWASP Dependency-Check：依赖安全。
+- Language-specific Linters：语言规范。
+- pytest / JUnit / Jest 等：自动化测试。
+- Jenkins：统一执行和质量门槛。
+- AI Code Quality Agent：业务逻辑、架构和复杂问题审查。
+- Human Review：最终责任和高风险决策。
+
+最终目标是建立一个可扩展、可追溯、可自动执行的 Polyglot Code Quality Verification Platform，并成为 AI Software Factory 的标准质量控制组件。
+
+**建议保存路径：** `docs/quality/polyglot-code-quality-verification-v1.md`
+
+后续可以将它与之前的 `Test Generation Agent` 文档合并为统一的 `AI Software Quality Engineering` 规范。

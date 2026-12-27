@@ -1,0 +1,529 @@
+已将上面的方案整理成一份正式的技术设计文档，适合作为项目设计说明、团队评审材料，以及后续 OpenCode 开发的实施依据。
+
+# Test Generation Agent
+
+## Global Macro & Cross-Asset Intelligence System
+
+### AI 自动化测试设计与实施方案
+
+**版本：** V1.0\
+**文档类型：** Technical Design & Implementation Guide\
+**技术栈：** OpenClaw + OpenCode + Python + pytest + FastAPI
+
+---
+
+# 1. 项目目标
+
+为 Global Macro & Cross-Asset Intelligence System 建立一个 AI 驱动的 Test Generation Agent。
+
+该 Agent 负责理解需求、分析代码、设计测试场景、生成自动化测试代码、执行测试，并识别测试覆盖缺口。
+
+核心目标：
+
+1. 自动分析需求和业务规则。
+2. 自动分析代码结构、API 和数据模型。
+3. 自动生成正向、负向、边界和异常测试场景。
+4. 自动生成 pytest 测试代码。
+5. 自动构造测试数据。
+6. 自动执行测试并分析结果。
+7. 自动生成测试覆盖率和缺口报告。
+8. 支持代码变更后的回归测试。
+
+需要明确：软件测试无法保证穷尽所有可能输入和状态。项目目标是通过多维覆盖、风险分析和持续验证，尽可能降低遗漏风险。
+
+# 2. Agent 总体架构
+
+采用一个 Orchestrator 和六个专业 Agent 的架构。
+
+| Agent                        | 职责              | 输出                      |
+| ---------------------------- | --------------- | ----------------------- |
+| Test Generation Orchestrator | 任务协调、计划、结果汇总    | Test Plan               |
+| Requirement Agent            | 需求和验收标准分析       | Requirement Matrix      |
+| Code Analysis Agent          | 代码结构和依赖分析       | Code Analysis Report    |
+| Test Design Agent            | 测试场景设计          | Test Case Specification |
+| Test Data Agent              | 测试数据和 Mock 数据生成 | Test Fixtures           |
+| Test Code Agent              | 自动生成测试代码        | pytest Code             |
+| Test Validation Agent        | 执行测试、覆盖率及缺口分析   | Coverage Report         |
+
+## 2.1 工作架构
+
+Requirement / Source Code\
+↓\
+Requirement Analysis\
+↓\
+Code Analysis\
+↓\
+Requirement-to-Test Traceability\
+↓\
+Test Scenario Generation\
+↓\
+Test Case Review\
+↓\
+Test Code Generation\
+↓\
+Test Execution\
+↓\
+Coverage & Mutation Analysis\
+↓\
+Test Report
+
+# 3. 测试分类体系
+
+项目采用以下测试分类：
+
+| 测试类型              | 测试目标       | 推荐工具                    |
+| ----------------- | ---------- | ----------------------- |
+| Unit Test         | 函数和算法正确性   | pytest                  |
+| Integration Test  | 数据库和服务集成   | pytest + Testcontainers |
+| API Test          | 请求、响应和错误处理 | pytest + httpx          |
+| E2E Test          | 完整业务流程     | Playwright              |
+| Data Quality Test | 数据完整性和一致性  | Pandera / pytest        |
+| Quant Test        | 评分和量化计算    | pytest + Hypothesis     |
+| Security Test     | 权限和安全风险    | OWASP ZAP               |
+| Performance Test  | 性能和并发      | Locust                  |
+| Mutation Test     | 验证测试断言质量   | mutmut                  |
+
+## 3.1 测试覆盖维度
+
+每个模块都应考虑：
+
+- Requirement Coverage
+- Functional Coverage
+- Line Coverage
+- Branch Coverage
+- Boundary Coverage
+- Exception Coverage
+- Data Quality Coverage
+- Business Rule Coverage
+- Security Coverage
+- Regression Coverage
+
+# 4. 项目模块测试矩阵
+
+| 模块                 | 正常场景    | 异常场景           | 边界场景       |
+| ------------------ | ------- | -------------- | ---------- |
+| FRED Collector     | 正常获取数据  | API 超时、401、500 | 空数据、分页边界   |
+| Data Normalization | 正常转换    | 非法格式           | 精度、时区      |
+| Macro Engine       | 正常计算    | 指标缺失           | 极端数值       |
+| News Intelligence  | 正常分类    | 重复、错误新闻        | 低置信度       |
+| Event Impact       | 正常计算    | 缺少因子           | 最大/最小影响    |
+| Cross-Asset        | 正常关联    | 数据源不一致         | 相关性变化      |
+| ETF Scoring        | 正常评分    | 因子缺失           | 0、100、权重边界 |
+| API                | 正常请求    | 无效请求           | 分页、限流      |
+| Database           | 正常 CRUD | 连接失败           | 并发写入       |
+| OpenClaw Workflow  | 正常完成    | Agent 失败       | 部分任务失败     |
+
+# 5. 标准 Test Case 数据结构
+
+所有测试用例使用统一 JSON 格式。
+
+```
+{
+  "test_id": "ETF-SCORE-001",
+  "requirement_id": "REQ-ETF-001",
+  "module": "ETF Scoring",
+  "test_type": "unit",
+  "priority": "P0",
+  "title": "Calculate ETF score with all factors available",
+  "preconditions": [],
+  "input": {
+    "macro": 65,
+    "liquidity": 70,
+    "rates": 55,
+    "fx": 50,
+    "news": 60,
+    "flows": 68,
+    "technical": 75,
+    "risk": 55
+  },
+  "steps": [
+    "Call scoring engine",
+    "Read calculated total score"
+  ],
+  "expected": {
+    "score_range": [0, 100],
+    "coverage": 1.0
+  },
+  "assertions": [
+    "Score must be within 0 and 100",
+    "All configured factors must be included"
+  ],
+  "tags": ["scoring", "happy-path"]
+}
+```
+
+每个测试用例必须包含：
+
+- 唯一 Test ID
+- 对应 Requirement ID
+- 测试模块
+- 测试类型
+- 优先级
+- 前置条件
+- 输入数据
+- 测试步骤
+- 预期结果
+- Assertions
+- Tags
+
+# 6. 关键业务模块测试设计
+
+## 6.1 ETF Scoring
+
+初始评分权重：
+
+| Factor    | Weight |
+| --------- | ------ |
+| Macro     | 15%    |
+| Liquidity | 15%    |
+| Rates     | 10%    |
+| FX        | 10%    |
+| News      | 10%    |
+| Flows     | 15%    |
+| Technical | 20%    |
+| Risk      | 5%     |
+
+必须覆盖：
+
+| Test ID   | 场景       | 预期结果         |
+| --------- | -------- | ------------ |
+| SCORE-001 | 所有因子为50  | 总分50         |
+| SCORE-002 | 所有因子为100 | 总分100        |
+| SCORE-003 | 所有因子为0   | 总分0          |
+| SCORE-004 | Macro 缺失 | 其余有效权重重新归一化  |
+| SCORE-005 | 所有因子缺失   | 返回明确错误或无有效分数 |
+| SCORE-006 | 因子小于0    | 拒绝非法输入       |
+| SCORE-007 | 因子大于100  | 拒绝非法输入       |
+| SCORE-008 | 只有一个因子有效 | Coverage 正确  |
+| SCORE-009 | 小数分值     | 精度符合约定       |
+| SCORE-010 | 修改权重     | 结果符合配置       |
+
+### Property-based Testing
+
+使用 Hypothesis 生成大量随机输入，验证以下属性：
+
+- 合法输入的分数始终在0–100之间。
+- 相同输入和模型版本得到相同结果。
+- 有效权重之和为1。
+- 缺失因子会降低 Coverage。
+- 在其他因子不变时，提高一个正向因子分值不会降低总分。
+
+注意：上述单调性规则必须以评分实现确实定义为正向因子的前提为基础；对于风险惩罚型指标，应单独定义方向和属性。
+
+## 6.2 Macro Data 时间语义
+
+金融宏观数据必须区分：
+
+- observation_date
+- published_at
+- vintage_date
+- ingested_at
+
+重点测试：
+
+| Test ID  | 场景           | 预期结果     |
+| -------- | ------------ | -------- |
+| TIME-001 | 数据发布时间晚于查询时间 | 不允许使用该数据 |
+| TIME-002 | 数据已经公开发布     | 可以使用     |
+| TIME-003 | CPI 后续修订     | 保留历史版本   |
+| TIME-004 | 发布时间为空       | 标记数据质量异常 |
+| TIME-005 | UTC 与美东时间转换  | 日期边界正确   |
+| TIME-006 | 周末和节假日       | 不错误生成交易日 |
+
+必须使用固定 Clock Fixture 测试时间逻辑，避免依赖系统当前时间。
+
+## 6.3 News Intelligence
+
+测试场景：
+
+- 同一事件重复报道。
+- 标题不同但内容相同。
+- 官方声明与媒体评论混合。
+- 未证实消息。
+- 新闻发布时间错误。
+- 新闻来源可信度不足。
+- 新闻影响方向相互矛盾。
+- 新闻影响时间衰减。
+- 已失效新闻事件。
+
+建议建立人工标注的 Golden Dataset，用于验证新闻分类和事件影响分析。
+
+## 6.4 Cross-Asset
+
+需要测试：
+
+- 美元上涨与黄金价格变化。
+- 实际收益率与黄金价格变化。
+- 长债收益率与成长股估值变化。
+- 信用利差与风险资产表现。
+- 日元汇率与全球风险偏好变化。
+
+这些属于需要通过历史数据验证的市场关系假设，不应全部写成永远成立的硬编码断言。
+
+应区分：
+
+1. Deterministic Calculation Test：验证确定性计算。
+2. Empirical Relationship Test：验证历史市场关系。
+
+# 7. Test Generation Agent 核心 Prompt
+
+Agent 角色：Senior QA Architect and Test Automation Engineer。
+
+主要任务：
+
+1. 阅读项目文档和 AGENTS.md。
+2. 分析需求及验收标准。
+3. 分析源代码、API 和数据库。
+4. 创建 Requirement-to-Test Traceability Matrix。
+5. 生成测试设计文档。
+6. 生成 JSON Test Cases。
+7. 检查重复和遗漏场景。
+8. 生成 pytest 代码。
+9. 执行测试。
+10. 分析失败原因。
+11. 检查代码覆盖率和 Mutation Testing。
+12. 输出最终报告。
+
+强制规则：
+
+- 不删除已有测试。
+- 不通过修改业务逻辑来掩盖测试失败。
+- 不使用生产数据库。
+- Unit Test 必须 Mock 外部服务。
+- 测试必须可重复执行。
+- 不能伪造测试结果。
+- 明确标记所有假设和未经确认的预期结果。
+
+# 8. OpenClaw Skill 目录结构
+
+```
+global-macro-intelligence/
+├── AGENTS.md
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── api/
+│   ├── e2e/
+│   ├── data_quality/
+│   ├── quant/
+│   ├── fixtures/
+│   └── generated/
+│
+├── test-specs/
+│   ├── requirements/
+│   ├── test-cases/
+│   ├── coverage/
+│   └── golden-datasets/
+│
+└── openclaw/
+    └── skills/
+        └── test-generation/
+            └── SKILL.md
+```
+
+# 9. 测试工具和命令
+
+安装：
+
+```
+pip install pytest pytest-cov hypothesis httpx pytest-mock testcontainers mutmut
+```
+
+执行单元测试：
+
+```
+pytest tests/unit -v
+```
+
+执行集成测试：
+
+```
+pytest tests/integration -v
+```
+
+执行 API 测试：
+
+```
+pytest tests/api -v
+```
+
+生成覆盖率：
+
+```
+pytest tests/ \
+  --cov=app \
+  --cov-branch \
+  --cov-report=term-missing \
+  --cov-report=html
+```
+
+Mutation Testing：
+
+```
+mutmut run
+mutmut results
+```
+
+具体命令和配置应以实际安装版本为准。
+
+# 10. Test Generation Workflow
+
+1. 输入需求或源代码。
+2. Requirement Agent 分析需求。
+3. Code Analysis Agent 分析代码。
+4. 建立需求与测试追踪矩阵。
+5. Test Design Agent 生成测试场景。
+6. 检查重复和缺失场景。
+7. Test Code Agent 生成 pytest。
+8. 执行测试。
+9. 分析失败原因。
+10. 执行覆盖率分析。
+11. 对关键算法执行 Mutation Testing。
+12. 输出最终报告。
+
+测试失败应区分：
+
+- Production Code Defect
+- Test Code Defect
+- Environment Failure
+- Requirement Ambiguity
+
+Agent 不得自行修改生产逻辑以消除失败。
+
+# 11. 测试质量门槛
+
+以下是项目初期建议目标：
+
+| 指标                  | 目标   |
+| ------------------- | ---- |
+| P0 需求追踪覆盖           | 100% |
+| 核心业务规则测试覆盖          | 100% |
+| 核心模块分支覆盖            | ≥90% |
+| 全项目行覆盖              | ≥80% |
+| P0 测试通过率            | 100% |
+| 关键算法 Mutation Score | ≥80% |
+| 高优先级未覆盖场景           | 0    |
+
+覆盖率不能单独证明测试质量。必须结合需求追踪、分支覆盖、Mutation Testing 和人工风险审查。
+
+# 12. 与 SDLC 集成
+
+最终建议将 Test Generation Agent 集成到 Jira、OpenCode 和 Jenkins 流程。
+
+```
+Jira Story
+    ↓
+Requirement Agent
+    ↓
+Test Generation Agent
+    ↓
+Test Cases + Test Data
+    ↓
+OpenCode Development
+    ↓
+Test Validation Agent
+    ↓
+Jenkins Pipeline
+    ↓
+PR Review Agent
+    ↓
+Merge
+```
+
+增加 Regression Test Generation：
+
+当需求或代码变化时：
+
+1. 找出受影响模块。
+2. 找出相关测试。
+3. 分析下游依赖。
+4. 生成新增测试。
+5. 识别过期测试。
+6. 更新回归测试集。
+
+# 13. MVP 实施计划
+
+建议先做单 Agent 工作流，不急于实现复杂的多 Agent 自动协作。
+
+首期实现：
+
+- 读取 AGENTS.md、README 和代码。
+- 生成 Requirement Matrix。
+- 生成 JSON Test Cases。
+- 生成 pytest。
+- 自动执行测试。
+- 输出覆盖率和缺口报告。
+
+首期重点模块：
+
+1. ETF Scoring
+2. FRED Collector
+3. Macro Data Model
+4. API Routes
+
+技术栈：
+
+| 组件                  | 技术              |
+| ------------------- | --------------- |
+| Agent Orchestration | OpenClaw        |
+| Coding Agent        | OpenCode        |
+| LLM                 | Qwen / DeepSeek |
+| Test Framework      | pytest          |
+| Property Testing    | Hypothesis      |
+| Coverage            | pytest-cov      |
+| Mutation Testing    | mutmut          |
+| Test Specification  | JSON + Markdown |
+| Version Control     | Git             |
+
+**初步工期估算：3–5 天。** 这是基于现有项目骨架可运行、单人开发的 MVP 粗略估算，不包括生产级多环境部署。
+
+# 14. 最终交付物
+
+Agent 每次执行应产生：
+
+```
+test-specs/
+├── requirements/
+│   └── requirement-matrix.md
+├── test-cases/
+│   └── test-cases.json
+├── coverage/
+│   ├── coverage-report.md
+│   └── uncovered-scenarios.md
+└── execution/
+    └── execution-summary.md
+
+tests/
+├── unit/
+├── integration/
+├── api/
+├── quant/
+└── fixtures/
+```
+
+最终报告应包括：
+
+- 分析的需求数量。
+- 生成的测试用例数量。
+- 测试执行数量。
+- Passed / Failed / Blocked。
+- Requirement Coverage。
+- Line Coverage。
+- Branch Coverage。
+- Mutation Score。
+- 关键未覆盖场景。
+- 建议的下一步工作。
+
+# 15. 总结
+
+Test Generation Agent 不应该只是一个自动生成 pytest 的工具，而应该成为软件开发生命周期中的正式质量保障组件。
+
+建议建立以下可持续资产链：
+
+**Requirement → Test Case → Test Code → Execution Result → Coverage Report → Regression Suite**
+
+对于 Global Macro & Cross-Asset Intelligence System，优先保证数据时间语义、数据质量、ETF 评分正确性和历史结果可复现性。
+
+这些能力将成为系统长期可信运行的基础。
+
+建议将这份文档与之前的系统设计文档一起纳入 Git 仓库的 `docs/testing/` 目录，作为后续 OpenCode 实施的依据。
